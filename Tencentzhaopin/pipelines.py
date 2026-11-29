@@ -5,6 +5,8 @@
 # Don't forget to add your pipeline to the ITEM_PIPELINES setting
 # See: http://doc.scrapy.org/en/latest/topics/item-pipeline.html
 
+import os
+
 from sqlalchemy import create_engine,MetaData,Table
 from scrapy.xlib.pydispatch import dispatcher
 from scrapy import signals
@@ -27,7 +29,7 @@ class TencentzhaopinPipeline(object):
         pass
 
     def process_item(self, item, spider):
-        mysql_engine = create_engine("mysql://root:123456@localhost:3306/test?charset=utf8&use_unicode=0",echo=True)
+        mysql_engine = create_engine(os.environ.get("MYSQL_URL", "mysql://root@localhost:3306") + "/test?charset=utf8&use_unicode=0", echo=True)
         metadata = MetaData(mysql_engine)
         if 'DetailLink' in item.keys():
             if item['DetailLink'] not in self.duplicates['basicItem']:
